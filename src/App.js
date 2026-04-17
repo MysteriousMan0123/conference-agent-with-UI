@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { LoginPage } from "./pages/LoginPage";
 import { SignupPage } from "./pages/SignupPage";
 import { DashboardLayout } from "./layouts/DashboardLayout";
+import { LandingPage } from "./pages/LandingPage";
 import { GLOBAL_CSS } from "./theme";
 
 function PublicRoute({ children }) {
@@ -47,7 +48,7 @@ export default function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <DashboardLayout />
+                <LandingPage />
               </ProtectedRoute>
             }
           />
