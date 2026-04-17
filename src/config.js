@@ -1,19 +1,11 @@
 const CONFIG = {
-  EXTRACTION_WEBHOOK:
-    process.env.REACT_APP_EXTRACTION_WEBHOOK ||
-    "https://workflows.toddle.tech/webhook/conference-extract",
-  ENRICHMENT_WEBHOOK:
-    process.env.REACT_APP_ENRICHMENT_WEBHOOK ||
-    "https://workflows.toddle.tech/webhook/conference-enrich",
-  LIFECYCLE_WEBHOOK:
-    process.env.REACT_APP_LIFECYCLE_WEBHOOK ||
-    "https://workflows.toddle.tech/webhook/conference-lifecycle",
-  ZB_WEBHOOK:
-    process.env.REACT_APP_ZB_WEBHOOK ||
-    "https://workflows.toddle.tech/webhook/conference-zb",
-  READ_WATERFALL_WEBHOOK:
-    process.env.REACT_APP_READ_WATERFALL_WEBHOOK ||
-    "https://workflows.toddle.tech/webhook/conference-read-waterfall",
+  SUPABASE_URL: process.env.REACT_APP_SUPABASE_URL,
+  SUPABASE_ANON_KEY: process.env.REACT_APP_SUPABASE_ANON_KEY,
+  EXTRACTION_WEBHOOK: process.env.REACT_APP_EXTRACTION_WEBHOOK,
+  ENRICHMENT_WEBHOOK: process.env.REACT_APP_ENRICHMENT_WEBHOOK,
+  LIFECYCLE_WEBHOOK: process.env.REACT_APP_LIFECYCLE_WEBHOOK,
+  ZB_WEBHOOK: process.env.REACT_APP_ZB_WEBHOOK,
+  READ_WATERFALL_WEBHOOK: process.env.REACT_APP_READ_WATERFALL_WEBHOOK,
 };
 
 export default CONFIG;
