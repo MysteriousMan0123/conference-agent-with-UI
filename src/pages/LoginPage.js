@@ -1,22 +1,48 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { theme, GLOBAL_CSS } from "../theme";
 import { S } from "../styles";
 
-export function LoginPage({ onLogin }) {
+export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.includes("@")) {
       setError("Please enter a valid email address");
       return;
     }
-    if (password.length < 3) {
-      setError("Password is required");
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
       return;
     }
-    onLogin(email);
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const { error } = await signIn(email, password);
+
+      if (error) {
+        setError(
+          error.message === "Invalid login credentials"
+            ? "Invalid email or password"
+            : error.message,
+        );
+        setLoading(false);
+        return;
+      }
+
+      navigate("/");
+    } catch {
+      setError("Network error. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
@@ -48,9 +74,11 @@ export function LoginPage({ onLogin }) {
             Sign in to manage conference contacts
           </div>
         </div>
+
         {error && (
           <div style={{ ...S.errorBar, marginBottom: 16 }}>{error}</div>
         )}
+
         <div style={{ marginBottom: 16 }}>
           <label
             style={{
@@ -70,10 +98,12 @@ export function LoginPage({ onLogin }) {
               setEmail(e.target.value);
               setError("");
             }}
-            placeholder="you@university.edu"
+            placeholder="you@company.com"
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+            disabled={loading}
           />
         </div>
+
         <div style={{ marginBottom: 28 }}>
           <label
             style={{
@@ -95,19 +125,39 @@ export function LoginPage({ onLogin }) {
             }}
             placeholder="••••••••"
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+            disabled={loading}
           />
         </div>
+
         <button
           style={{
-            ...S.btn("primary"),
+            ...S.btn("primary", loading),
             width: "100%",
             justifyContent: "center",
             padding: "12px 20px",
           }}
           onClick={handleLogin}
+          disabled={loading}
         >
-          Sign In
+          {loading ? "Signing in..." : "Sign In"}
         </button>
+
+        <div
+          style={{
+            textAlign: "center",
+            marginTop: 20,
+            fontSize: 13,
+            color: theme.textMuted,
+          }}
+        >
+          Don't have an account?{" "}
+          <Link
+            to="/signup"
+            style={{ color: theme.accent, textDecoration: "none" }}
+          >
+            Sign up
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -1,83 +1,59 @@
-import { useState } from "react";
-import { S } from "./styles";
-import { GLOBAL_CSS } from "./theme";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 import { LoginPage } from "./pages/LoginPage";
-import { UploadPage } from "./pages/UploadPage";
-import { EnrichmentPage } from "./pages/EnrichmentPage";
-import { LifecyclePage } from "./pages/LifecyclePage";
-import { VerificationPage } from "./pages/VerificationPage";
-import { ResultsPage } from "./pages/ResultsPage";
-import { Sidebar } from "./components/Sidebar";
+import { SignupPage } from "./pages/SignupPage";
+import { DashboardLayout } from "./layouts/DashboardLayout";
+import { GLOBAL_CSS } from "./theme";
+
+function PublicRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to="/" replace />;
+  return children;
+}
 
 export default function App() {
-  const [user, setUser] = useState(null);
-  const [activePage, setActivePage] = useState("upload");
-  const [extractedContacts, setExtractedContacts] = useState([]);
-  const [enrichedData, setEnrichedData] = useState([]);
-
-  if (!user) return <LoginPage onLogin={setUser} />;
-
-  const renderPage = () => {
-    switch (activePage) {
-      case "upload":
-        return (
-          <UploadPage
-            extractedContacts={extractedContacts}
-            onExtracted={setExtractedContacts}
-          />
-        );
-      case "enrichment":
-        return (
-          <EnrichmentPage
-            extractedContacts={extractedContacts}
-            enrichedData={enrichedData}
-            onEnriched={setEnrichedData}
-          />
-        );
-      case "lifecycle":
-        return (
-          <LifecyclePage
-            enrichedData={enrichedData}
-            onLifecycleComplete={setEnrichedData}
-          />
-        );
-      case "verification":
-        return (
-          <VerificationPage
-            enrichedData={enrichedData}
-            onVerificationComplete={setEnrichedData}
-          />
-        );
-      case "results":
-        return <ResultsPage enrichedData={enrichedData} />;
-      default:
-        return (
-          <UploadPage
-            extractedContacts={extractedContacts}
-            onExtracted={setExtractedContacts}
-          />
-        );
-    }
-  };
-
   return (
-    <div style={S.app}>
-      <style>{GLOBAL_CSS}</style>
-      <Sidebar
-        activePage={activePage}
-        onNavClick={setActivePage}
-        extractedContacts={extractedContacts}
-        enrichedData={enrichedData}
-        user={user}
-        onSignOut={() => {
-          setUser(null);
-          setExtractedContacts([]);
-          setEnrichedData([]);
-        }}
-      />
-      <div style={S.main} key={activePage}>
-        {renderPage()}
-      </div>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <style>{GLOBAL_CSS}</style>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <PublicRoute>
+                <LoginPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PublicRoute>
+                <SignupPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
