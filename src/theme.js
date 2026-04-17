@@ -1,0 +1,34 @@
+export const theme = {
+  bg: "#0a0a0f",
+  surface: "#12121a",
+  surfaceHover: "#1a1a25",
+  border: "#1e1e2e",
+  text: "#e4e4e7",
+  textMuted: "#71717a",
+  textDim: "#52525b",
+  accent: "#3b82f6",
+  accentGlow: "rgba(59, 130, 246, 0.15)",
+  success: "#22c55e",
+  warning: "#f59e0b",
+  error: "#ef4444",
+  gradient: "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
+};
+
+export const GLOBAL_CSS = `
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #1e1e2e; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+`;
