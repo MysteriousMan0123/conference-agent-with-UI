@@ -1,5 +1,25 @@
+import { motion, AnimatePresence } from "framer-motion";
 import { theme } from "../theme";
 import { S } from "../styles";
+
+function TypingDots() {
+  return (
+    <div style={{ display: "flex", gap: 3, marginLeft: 8, paddingTop: 5 }}>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          style={{
+            width: 4,
+            height: 4,
+            borderRadius: "50%",
+            background: theme.accent,
+            animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export function StepLoader({ steps, currentStep, title }) {
   return (
@@ -18,6 +38,7 @@ export function StepLoader({ steps, currentStep, title }) {
           {title}
         </div>
       )}
+      <AnimatePresence>
       {steps.map((step, i) => {
         const isDone = i < currentStep;
         const isCurrent = i === currentStep;
@@ -38,8 +59,11 @@ export function StepLoader({ steps, currentStep, title }) {
             : theme.border;
 
         return (
-          <div
+          <motion.div
             key={i}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3, delay: i * 0.05 }}
             style={{
               display: "flex",
               alignItems: "flex-start",
@@ -109,6 +133,8 @@ export function StepLoader({ steps, currentStep, title }) {
             </div>
             <div
               style={{
+                display: "flex",
+                alignItems: "center",
                 paddingTop: 3,
                 fontSize: 13,
                 fontWeight: isCurrent ? 600 : 400,
@@ -117,18 +143,17 @@ export function StepLoader({ steps, currentStep, title }) {
                   : isCurrent
                     ? theme.text
                     : theme.textDim,
-                animation: isCurrent
-                  ? "pulse 1.6s ease-in-out infinite"
-                  : "none",
                 transition: "color 0.35s ease",
                 lineHeight: 1.4,
               }}
             >
               {step}
+              {isCurrent && <TypingDots />}
             </div>
-          </div>
+          </motion.div>
         );
       })}
+      </AnimatePresence>
     </div>
   );
 }

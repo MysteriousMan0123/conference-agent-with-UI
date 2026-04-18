@@ -13,7 +13,9 @@ export const S = {
     top: 0,
     bottom: 0,
     width: 260,
-    background: theme.surface,
+    background: theme.surfaceGlass,
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
     borderRight: `1px solid ${theme.border}`,
     display: "flex",
     flexDirection: "column",
@@ -27,21 +29,6 @@ export const S = {
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
   },
-  navItem: (active) => ({
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    padding: "11px 24px",
-    cursor: "pointer",
-    fontSize: 14,
-    fontWeight: active ? 600 : 400,
-    color: active ? theme.accent : theme.textMuted,
-    background: active ? theme.accentGlow : "transparent",
-    borderLeft: active
-      ? `2px solid ${theme.accent}`
-      : "2px solid transparent",
-    transition: "all 0.15s ease",
-  }),
   main: { marginLeft: 260, padding: "36px 44px", minHeight: "100vh" },
   pageTitle: {
     fontSize: 26,
@@ -65,32 +52,6 @@ export const S = {
     cursor: "pointer",
     transition: "all 0.2s ease",
     background: isDragging ? theme.accentGlow : "transparent",
-  }),
-  btn: (variant = "primary", disabled = false) => ({
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 8,
-    padding: "10px 20px",
-    borderRadius: 8,
-    border: variant === "outline" ? `1px solid ${theme.border}` : "none",
-    background: disabled
-      ? theme.surfaceHover
-      : variant === "primary"
-        ? theme.accent
-        : variant === "outline"
-          ? "transparent"
-          : theme.surfaceHover,
-    color: disabled
-      ? theme.textDim
-      : variant === "primary"
-        ? "#fff"
-        : theme.text,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: disabled ? "not-allowed" : "pointer",
-    transition: "all 0.15s ease",
-    fontFamily: "inherit",
-    opacity: disabled ? 0.7 : 1,
   }),
   table: {
     width: "100%",
@@ -138,7 +99,12 @@ export const S = {
       color: fg,
     };
   },
-  statsRow: { display: "flex", gap: 14, marginBottom: 24 },
+  statsRow: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+    gap: 14,
+    marginBottom: 24,
+  },
   statCard: {
     flex: 1,
     background: theme.surface,

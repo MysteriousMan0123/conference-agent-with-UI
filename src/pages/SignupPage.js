@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { motion, AnimatePresence } from "framer-motion";
 import { theme, GLOBAL_CSS } from "../theme";
 import { S } from "../styles";
+import { NeonButton } from "../components/ui/NeonButton";
 
 export function SignupPage() {
   const [email, setEmail] = useState("");
@@ -76,8 +78,10 @@ export function SignupPage() {
       <div
         style={{
           width: 380,
-          background: theme.surface,
-          border: `1px solid ${theme.border}`,
+          background: theme.surfaceGlass,
+          backdropFilter: "blur(16px)",
+          WebkitBackdropFilter: "blur(16px)",
+          border: "1px solid rgba(255, 255, 255, 0.06)",
           borderRadius: 16,
           padding: 40,
           animation: "fadeIn 0.4s ease",
@@ -92,12 +96,30 @@ export function SignupPage() {
           </div>
         </div>
 
-        {error && (
-          <div style={{ ...S.errorBar, marginBottom: 16 }}>{error}</div>
-        )}
-        {success && (
-          <div style={{ ...S.successBar, marginBottom: 16 }}>{success}</div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              style={{ ...S.errorBar, marginBottom: 16 }}
+            >
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {success && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              style={{ ...S.successBar, marginBottom: 16 }}
+            >
+              {success}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div style={{ marginBottom: 16 }}>
           <label
@@ -172,18 +194,14 @@ export function SignupPage() {
           />
         </div>
 
-        <button
-          style={{
-            ...S.btn("primary", loading),
-            width: "100%",
-            justifyContent: "center",
-            padding: "12px 20px",
-          }}
+        <NeonButton
           onClick={handleSignup}
           disabled={loading}
+          loading={loading}
+          style={{ width: "100%", padding: "12px 20px" }}
         >
-          {loading ? "Creating account..." : "Create Account"}
-        </button>
+          Create Account
+        </NeonButton>
 
         <div
           style={{

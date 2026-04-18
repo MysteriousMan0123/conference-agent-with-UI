@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { theme } from "../theme";
 import { S } from "../styles";
+import { FadeIn } from "../components/ui/FadeIn";
+import { NeonButton } from "../components/ui/NeonButton";
+import { GlassButton } from "../components/ui/GlassButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
 import { useStepProgress } from "../hooks/useStepProgress";
@@ -192,6 +195,7 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
 
   return (
     <div>
+      <FadeIn>
       <div
         style={{
           display: "flex",
@@ -211,20 +215,21 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
         {!anyLoading && (
           <div style={{ display: "flex", gap: 10 }}>
             {enrichedData.length > 0 && (
-              <button style={S.btn("outline")} onClick={handleSyncWaterfall}>
+              <GlassButton onClick={handleSyncWaterfall}>
                 Sync Waterfall Results
-              </button>
+              </GlassButton>
             )}
-            <button
-              style={S.btn("primary", notReady)}
-              onClick={notReady ? undefined : handleEnrich}
+            <NeonButton
+              disabled={notReady}
+              onClick={handleEnrich}
               title={notReady ? "Upload and extract contacts first" : ""}
             >
               Run Enrichment
-            </button>
+            </NeonButton>
           </div>
         )}
       </div>
+      </FadeIn>
 
       {notReady && (
         <div

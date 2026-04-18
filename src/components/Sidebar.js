@@ -1,12 +1,20 @@
 import { theme } from "../theme";
 import { S } from "../styles";
+import {
+  Upload,
+  Search,
+  Tag,
+  MailCheck,
+  BarChart3,
+  LogOut,
+} from "lucide-react";
 
 export const NAV = [
-  { id: "upload", icon: "📤", label: "Upload & Extract", step: 1 },
-  { id: "enrichment", icon: "🔍", label: "Apollo Enrichment", step: 2 },
-  { id: "lifecycle", icon: "🏷️", label: "HubSpot Lifecycle", step: 3 },
-  { id: "verification", icon: "✉️", label: "Email Verification", step: 4 },
-  { id: "results", icon: "📊", label: "Final Results", step: 5 },
+  { id: "upload", Icon: Upload, label: "Upload & Extract", step: 1 },
+  { id: "enrichment", Icon: Search, label: "Apollo Enrichment", step: 2 },
+  { id: "lifecycle", Icon: Tag, label: "HubSpot Lifecycle", step: 3 },
+  { id: "verification", Icon: MailCheck, label: "Email Verification", step: 4 },
+  { id: "results", Icon: BarChart3, label: "Final Results", step: 5 },
 ];
 
 export function Sidebar({
@@ -16,6 +24,7 @@ export function Sidebar({
   enrichedData,
   user,
   onSignOut,
+  mobileOpen,
 }) {
   const progressDot = (enabled, active) => ({
     width: 7,
@@ -26,8 +35,26 @@ export function Sidebar({
     marginLeft: "auto",
   });
 
+  const navItemStyle = (active) => ({
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+    padding: "11px 24px",
+    cursor: "pointer",
+    fontSize: 14,
+    fontWeight: active ? 600 : 400,
+    color: active ? "#fff" : theme.textMuted,
+    background: active
+      ? "linear-gradient(135deg, rgba(59,130,246,0.25) 0%, rgba(124,58,237,0.18) 100%)"
+      : "transparent",
+    borderLeft: active
+      ? "2px solid #3b82f6"
+      : "2px solid transparent",
+    transition: "all 0.2s ease",
+  });
+
   return (
-    <div style={S.sidebar}>
+    <div style={S.sidebar} className={mobileOpen ? "sidebar-open" : "sidebar-closed"}>
       <div
         style={{
           padding: "26px 24px 20px",
@@ -66,10 +93,16 @@ export function Sidebar({
           return (
             <div
               key={item.id}
-              style={S.navItem(active)}
+              style={navItemStyle(active)}
               onClick={() => onNavClick(item.id)}
             >
-              <span style={{ fontSize: 16 }}>{item.icon}</span>
+              <item.Icon
+                size={18}
+                style={{
+                  color: active ? theme.accent : theme.textDim,
+                  flexShrink: 0,
+                }}
+              />
               <span>{item.label}</span>
               <div style={progressDot(hasData, active)} />
             </div>
@@ -159,9 +192,17 @@ export function Sidebar({
           {user}
         </div>
         <span
-          style={{ fontSize: 12, color: theme.accent, cursor: "pointer" }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            fontSize: 12,
+            color: theme.accent,
+            cursor: "pointer",
+          }}
           onClick={onSignOut}
         >
+          <LogOut size={13} />
           Sign out
         </span>
       </div>

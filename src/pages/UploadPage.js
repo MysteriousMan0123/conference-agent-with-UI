@@ -1,6 +1,9 @@
 import { useState, useCallback } from "react";
 import { theme } from "../theme";
 import { S } from "../styles";
+import { motion, AnimatePresence } from "framer-motion";
+import { FadeIn } from "../components/ui/FadeIn";
+import { NeonButton } from "../components/ui/NeonButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
 import { useStepProgress } from "../hooks/useStepProgress";
@@ -86,6 +89,7 @@ export function UploadPage({ extractedContacts, onExtracted }) {
 
   return (
     <div>
+      <FadeIn>
       <div style={{ marginBottom: 28 }}>
         <div style={S.pageTitle}>Upload &amp; Extract</div>
         <div style={S.pageDesc}>
@@ -93,6 +97,7 @@ export function UploadPage({ extractedContacts, onExtracted }) {
           and extract contact details automatically.
         </div>
       </div>
+      </FadeIn>
 
       {error && <div style={S.errorBar}>⚠ {error}</div>}
 
@@ -147,8 +152,16 @@ export function UploadPage({ extractedContacts, onExtracted }) {
                 {files.length} file{files.length !== 1 ? "s" : ""} selected
               </div>
               <div style={{ display: "flex", flexWrap: "wrap" }}>
+                <AnimatePresence>
                 {files.map((f, i) => (
-                  <div key={i} style={S.fileChip}>
+                  <motion.div
+                    key={f.name + i}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.2 }}
+                    style={S.fileChip}
+                  >
                     {f.type === "application/pdf" ? "📄" : "🖼️"} {f.name}
                     <span
                       style={{
@@ -160,16 +173,17 @@ export function UploadPage({ extractedContacts, onExtracted }) {
                     >
                       ✕
                     </span>
-                  </div>
+                  </motion.div>
                 ))}
+                </AnimatePresence>
               </div>
-              <button
-                style={{ ...S.btn("primary"), marginTop: 16 }}
+              <NeonButton
                 onClick={handleExtract}
+                style={{ marginTop: 16 }}
               >
                 Extract Contacts from {files.length} file
                 {files.length !== 1 ? "s" : ""}
-              </button>
+              </NeonButton>
             </div>
           )}
         </div>

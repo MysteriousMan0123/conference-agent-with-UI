@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { theme } from "../theme";
 import { S } from "../styles";
+import { FadeIn } from "../components/ui/FadeIn";
+import { NeonButton } from "../components/ui/NeonButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
 import { useStepProgress } from "../hooks/useStepProgress";
@@ -99,6 +101,7 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
 
   return (
     <div>
+      <FadeIn>
       <div
         style={{
           display: "flex",
@@ -116,9 +119,9 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
           </div>
         </div>
         {!loading && (
-          <button
-            style={S.btn("primary", notReady || noEmails)}
-            onClick={notReady || noEmails ? undefined : handleVerify}
+          <NeonButton
+            disabled={notReady || noEmails}
+            onClick={handleVerify}
             title={
               notReady
                 ? "Run Apollo Enrichment first"
@@ -128,9 +131,10 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
             }
           >
             Verify Emails
-          </button>
+          </NeonButton>
         )}
       </div>
+      </FadeIn>
       {notReady && (
         <div
           style={{

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { theme } from "../theme";
 import { S } from "../styles";
+import { FadeIn } from "../components/ui/FadeIn";
+import { NeonButton } from "../components/ui/NeonButton";
+import { GlassButton } from "../components/ui/GlassButton";
 import { DataTable } from "../components/DataTable";
 import { zbColor, matchColor, lifecycleColor } from "../utils/badges";
 import { downloadCSV } from "../utils/csv";
@@ -94,6 +97,7 @@ export function ResultsPage({ enrichedData }) {
 
   return (
     <div>
+      <FadeIn>
       <div
         style={{
           display: "flex",
@@ -108,23 +112,21 @@ export function ResultsPage({ enrichedData }) {
             Complete enriched and verified contact database.
           </div>
         </div>
-        <button
-          style={S.btn("outline", notReady)}
-          onClick={
-            notReady
-              ? undefined
-              : () =>
-                  downloadCSV(
-                    filtered,
-                    RESULTS_COLS,
-                    `conference_contacts_${filter}.csv`,
-                  )
+        <GlassButton
+          disabled={notReady}
+          onClick={() =>
+            downloadCSV(
+              filtered,
+              RESULTS_COLS,
+              `conference_contacts_${filter}.csv`,
+            )
           }
           title={notReady ? "Run enrichment first" : ""}
         >
           ↓ Download CSV
-        </button>
+        </GlassButton>
       </div>
+      </FadeIn>
       {notReady && (
         <div
           style={{
@@ -164,19 +166,25 @@ export function ResultsPage({ enrichedData }) {
       </div>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            style={{
-              ...S.btn(filter === f.id ? "primary" : "outline"),
-              padding: "6px 14px",
-              fontSize: 12,
-            }}
-            onClick={() => setFilter(f.id)}
-          >
-            {f.label} ({f.count})
-          </button>
-        ))}
+        {FILTERS.map((f) =>
+          filter === f.id ? (
+            <NeonButton
+              key={f.id}
+              onClick={() => setFilter(f.id)}
+              style={{ padding: "6px 14px", fontSize: 12 }}
+            >
+              {f.label} ({f.count})
+            </NeonButton>
+          ) : (
+            <GlassButton
+              key={f.id}
+              onClick={() => setFilter(f.id)}
+              style={{ padding: "6px 14px", fontSize: 12 }}
+            >
+              {f.label} ({f.count})
+            </GlassButton>
+          ),
+        )}
       </div>
 
       <DataTable

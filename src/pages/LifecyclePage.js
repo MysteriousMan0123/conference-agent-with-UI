@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { theme } from "../theme";
 import { S } from "../styles";
+import { FadeIn } from "../components/ui/FadeIn";
+import { NeonButton } from "../components/ui/NeonButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
 import { useStepProgress } from "../hooks/useStepProgress";
@@ -74,6 +76,7 @@ export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
 
   return (
     <div>
+      <FadeIn>
       <div
         style={{
           display: "flex",
@@ -91,15 +94,16 @@ export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
           </div>
         </div>
         {!loading && (
-          <button
-            style={S.btn("primary", notReady)}
-            onClick={notReady ? undefined : handleFetch}
+          <NeonButton
+            disabled={notReady}
+            onClick={handleFetch}
             title={notReady ? "Run Apollo Enrichment first" : ""}
           >
             Fetch Lifecycle Stages
-          </button>
+          </NeonButton>
         )}
       </div>
+      </FadeIn>
       {notReady && (
         <div
           style={{

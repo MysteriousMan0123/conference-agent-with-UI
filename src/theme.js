@@ -12,10 +12,13 @@ export const theme = {
   warning: "#f59e0b",
   error: "#ef4444",
   gradient: "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
+  surfaceGlass: "rgba(18, 18, 26, 0.6)",
+  borderGlow: "rgba(59, 130, 246, 0.3)",
 };
 
 export const GLOBAL_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+  html { scroll-behavior: smooth; scrollbar-gutter: stable; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: #0a0a0f; }
@@ -30,5 +33,32 @@ export const GLOBAL_CSS = `
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  @keyframes neonShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  :focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+  button:focus:not(:focus-visible) { outline: none; }
   button:hover:not(:disabled) { filter: brightness(1.1); }
+  @media (max-width: 768px) {
+    body { font-size: 16px; }
+    .mobile-menu-btn { display: flex !important; }
+    .mobile-overlay { display: block !important; }
+    .sidebar-closed { transform: translateX(-100%); }
+    .sidebar-open { transform: translateX(0); }
+    .sidebar-closed, .sidebar-open { transition: transform 0.3s ease; }
+    .dashboard-main { margin-left: 0 !important; padding: 24px 16px !important; padding-top: 64px !important; }
+    .pipeline-viz { flex-direction: column !important; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 `;

@@ -1,55 +1,105 @@
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { theme, GLOBAL_CSS } from "../theme";
-import { S } from "../styles";
+import { NeonButton } from "../components/ui/NeonButton";
+import { AuroraHero } from "../components/ui/AuroraHero";
+import { useTiltEffect } from "../hooks/useTiltEffect";
+import { ScanLine, Search, Layers, MailCheck } from "lucide-react";
+
+const heroContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
+};
+const heroItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+};
+const cardContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+const cardItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+};
 
 const FEATURES = [
   {
     title: "Smart Extraction",
     description:
       "Drop a PDF or photo. OCR extracts names, titles, and companies automatically.",
-    iconPath:
-      "M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M8 12h8 M12 8v8",
+    Icon: ScanLine,
   },
   {
     title: "Apollo Enrichment",
     description:
       "Find verified emails, phone numbers, and LinkedIn profiles for every contact.",
-    iconPath:
-      "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M21 21l-4.35-4.35",
+    Icon: Search,
   },
   {
     title: "Lifecycle Intelligence",
     description:
       "Instantly see which contacts are already customers, leads, or new prospects in HubSpot.",
-    iconPath:
-      "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5",
+    Icon: Layers,
   },
   {
     title: "Email Verification",
     description:
       "ZeroBounce validates every email before you hit send. No more bounces.",
-    iconPath:
-      "M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9 M22 6l-10 7L2 6 M16 18l2 2 4-4",
+    Icon: MailCheck,
   },
 ];
 
 const PIPELINE_STEPS = ["Upload", "Extract", "Enrich", "Verify", "Export"];
 
-function FeatureIcon({ path }) {
+function FeatureCard({ feature }) {
+  const tilt = useTiltEffect(6);
   return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <motion.div
+      variants={cardItem}
+      style={{
+        background: "rgba(18, 18, 26, 0.6)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+        border: `1px solid ${theme.border}`,
+        borderRadius: 14,
+        padding: 28,
+        cursor: "pointer",
+        transition: "border-color 0.25s ease",
+        transform: tilt.transform,
+      }}
+      onMouseMove={tilt.handleMouseMove}
+      onMouseLeave={(e) => {
+        tilt.handleMouseLeave();
+        e.currentTarget.style.borderColor = theme.border;
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = "rgba(59,130,246,0.3)";
+      }}
     >
-      <path d={path} />
-    </svg>
+      <div
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 10,
+          background: theme.accentGlow,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 16,
+          color: theme.accent,
+        }}
+      >
+        <feature.Icon size={22} />
+      </div>
+      <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>
+        {feature.title}
+      </h3>
+      <p style={{ fontSize: 14, color: theme.textMuted, lineHeight: 1.6 }}>
+        {feature.description}
+      </p>
+    </motion.div>
   );
 }
 
@@ -69,94 +119,77 @@ export function LandingPage() {
       <style>{GLOBAL_CSS}</style>
 
       {/* Hero Section */}
-      <section
-        style={{
-          position: "relative",
-          minHeight: "80vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
-          padding: "0 24px",
-        }}
-      >
-        {/* Background glow effect */}
-        <div
+      <AuroraHero>
+        <motion.div
+          variants={heroContainer}
+          initial="hidden"
+          animate="visible"
           style={{
-            position: "absolute",
-            top: "20%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 600,
-            height: 400,
-            background:
-              "radial-gradient(ellipse, rgba(59,130,246,0.08) 0%, transparent 70%)",
-            pointerEvents: "none",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
-        />
+        >
+          <motion.div
+            variants={heroItem}
+            style={{
+              display: "inline-block",
+              padding: "6px 16px",
+              borderRadius: 20,
+              border: `1px solid ${theme.border}`,
+              fontSize: 12,
+              fontWeight: 600,
+              color: theme.textMuted,
+              marginBottom: 32,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              background: theme.surface,
+            }}
+          >
+            Powered by n8n + Apollo + HubSpot + ZeroBounce
+          </motion.div>
 
-        <div
-          style={{
-            display: "inline-block",
-            padding: "6px 16px",
-            borderRadius: 20,
-            border: `1px solid ${theme.border}`,
-            fontSize: 12,
-            fontWeight: 600,
-            color: theme.textMuted,
-            marginBottom: 32,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
-            background: theme.surface,
-          }}
-        >
-          Powered by n8n + Apollo + HubSpot + ZeroBounce
-        </div>
-
-        <h1
-          style={{
-            fontSize: "clamp(36px, 5vw, 64px)",
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.1,
-            marginBottom: 20,
-            maxWidth: 800,
-            background: theme.gradient,
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            position: "relative",
-          }}
-        >
-          Turn Conference Badges Into Qualified Leads
-        </h1>
-        <p
-          style={{
-            fontSize: "clamp(16px, 2vw, 20px)",
-            color: theme.textMuted,
-            maxWidth: 600,
-            lineHeight: 1.6,
-            marginBottom: 40,
-            position: "relative",
-          }}
-        >
-          Upload attendee lists, and let AI extract, enrich, verify, and score
-          every contact — in minutes, not days.
-        </p>
-        <button
-          style={{
-            ...S.btn("primary"),
-            padding: "14px 32px",
-            fontSize: 16,
-            borderRadius: 10,
-            position: "relative",
-            boxShadow: "0 0 30px rgba(59, 130, 246, 0.3)",
-          }}
-          onClick={() => navigate("/dashboard")}
-        >
-          Launch Pipeline →
-        </button>
-      </section>
+          <motion.h1
+            variants={heroItem}
+            style={{
+              fontSize: "clamp(36px, 5vw, 64px)",
+              fontWeight: 800,
+              letterSpacing: "-0.03em",
+              lineHeight: 1.1,
+              marginBottom: 20,
+              maxWidth: 800,
+              background: theme.gradient,
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              textAlign: "center",
+            }}
+          >
+            Turn Conference Badges Into Qualified Leads
+          </motion.h1>
+          <motion.p
+            variants={heroItem}
+            style={{
+              fontSize: "clamp(16px, 2vw, 20px)",
+              color: theme.textMuted,
+              maxWidth: 600,
+              lineHeight: 1.6,
+              marginBottom: 40,
+              textAlign: "center",
+            }}
+          >
+            Upload attendee lists, and let AI extract, enrich, verify, and score
+            every contact — in minutes, not days.
+          </motion.p>
+          <motion.div variants={heroItem}>
+            <NeonButton
+              onClick={() => navigate("/dashboard")}
+              style={{ padding: "14px 32px", fontSize: 16 }}
+            >
+              Launch Pipeline →
+            </NeonButton>
+          </motion.div>
+        </motion.div>
+      </AuroraHero>
 
       {/* Feature Cards */}
       <section
@@ -196,7 +229,11 @@ export function LandingPage() {
           </p>
         </div>
 
-        <div
+        <motion.div
+          variants={cardContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
@@ -204,67 +241,17 @@ export function LandingPage() {
           }}
         >
           {FEATURES.map((f) => (
-            <div
-              key={f.title}
-              style={{
-                background: "rgba(18, 18, 26, 0.6)",
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
-                border: `1px solid ${theme.border}`,
-                borderRadius: 14,
-                padding: 28,
-                cursor: "pointer",
-                transition: "all 0.25s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "rgba(59,130,246,0.3)";
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = theme.border;
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: theme.accentGlow,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: 16,
-                  color: theme.accent,
-                }}
-              >
-                <FeatureIcon path={f.iconPath} />
-              </div>
-              <h3
-                style={{
-                  fontSize: 17,
-                  fontWeight: 700,
-                  marginBottom: 8,
-                }}
-              >
-                {f.title}
-              </h3>
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.textMuted,
-                  lineHeight: 1.6,
-                }}
-              >
-                {f.description}
-              </p>
-            </div>
+            <FeatureCard key={f.title} feature={f} />
           ))}
-        </div>
+        </motion.div>
       </section>
 
       {/* Pipeline Visualization */}
-      <section
+      <motion.section
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.6 }}
         style={{
           maxWidth: 900,
           margin: "0 auto",
@@ -296,6 +283,7 @@ export function LandingPage() {
           focus on closing deals.
         </p>
         <div
+          className="pipeline-viz"
           style={{
             display: "flex",
             alignItems: "center",
@@ -325,6 +313,7 @@ export function LandingPage() {
               </div>
               {i < PIPELINE_STEPS.length - 1 && (
                 <svg
+                  className="pipeline-arrow"
                   width="32"
                   height="12"
                   viewBox="0 0 32 12"
@@ -352,7 +341,7 @@ export function LandingPage() {
             </div>
           ))}
         </div>
-      </section>
+      </motion.section>
 
       {/* Bottom CTA */}
       <section
@@ -385,18 +374,12 @@ export function LandingPage() {
           Stop spending hours manually researching contacts. Let the pipeline do
           the heavy lifting.
         </p>
-        <button
-          style={{
-            ...S.btn("primary"),
-            padding: "14px 32px",
-            fontSize: 16,
-            borderRadius: 10,
-            boxShadow: "0 0 30px rgba(59, 130, 246, 0.3)",
-          }}
+        <NeonButton
           onClick={() => navigate("/dashboard")}
+          style={{ padding: "14px 32px", fontSize: 16 }}
         >
           Get Started →
-        </button>
+        </NeonButton>
       </section>
 
       {/* Footer */}
