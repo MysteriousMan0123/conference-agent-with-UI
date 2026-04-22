@@ -36,4 +36,11 @@ describe("LandingNav", () => {
     expect(screen.getByText(/Get Started/)).toBeInTheDocument();
     expect(screen.getByText("Sign out")).toBeInTheDocument();
   });
+
+  test("calls onLaunch when Get Started is clicked", async () => {
+    const onLaunch = jest.fn();
+    renderNav({ onLaunch });
+    await userEvent.click(screen.getByText(/Get Started/));
+    expect(onLaunch).toHaveBeenCalledTimes(1);
+  });
 });
