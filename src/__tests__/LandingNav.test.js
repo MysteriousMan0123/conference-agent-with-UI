@@ -43,4 +43,10 @@ describe("LandingNav", () => {
     await userEvent.click(screen.getByText(/Get Started/));
     expect(onLaunch).toHaveBeenCalledTimes(1);
   });
+
+  test("Sign out calls signOut from useAuth", async () => {
+    renderNav();
+    await userEvent.click(screen.getByText("Sign out"));
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+  });
 });
