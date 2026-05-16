@@ -3,8 +3,10 @@ import { theme } from "../theme";
 import { S } from "../styles";
 import { FadeIn } from "../components/ui/FadeIn";
 import { NeonButton } from "../components/ui/NeonButton";
+import { ContinueButton } from "../components/ui/ContinueButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
+import { StatCard } from "../components/ui/StatCard";
 import { useStepProgress } from "../hooks/useStepProgress";
 import { lifecycleColor } from "../utils/badges";
 import CONFIG from "../config";
@@ -15,7 +17,7 @@ const LIFECYCLE_STEPS = [
   "Mapping stages to contacts...",
 ];
 
-export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
+export function LifecyclePage({ enrichedData, onLifecycleComplete, onAdvance }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { currentStep, start, finish, reset } = useStepProgress(
@@ -63,13 +65,14 @@ export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
     },
   ];
 
+  const stage = (d) => (d.lifecycle_stage || "").trim().toLowerCase();
   const withLC = enrichedData.filter((d) => d.lifecycle_stage).length;
-  const customers = enrichedData.filter(
-    (d) => d.lifecycle_stage === "customer",
-  ).length;
-  const leads = enrichedData.filter(
-    (d) => d.lifecycle_stage === "lead",
-  ).length;
+  const customers = enrichedData.filter((d) => stage(d) === "customer").length;
+  const leads = enrichedData.filter((d) => {
+    const s = stage(d);
+    return s === "lead" || s === "prospect";
+  }).length;
+  const revival = enrichedData.filter((d) => stage(d) === "revival").length;
   const withDomains = enrichedData.filter((d) => d.domain);
 
   const notReady = enrichedData.length === 0;
@@ -135,7 +138,12 @@ export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
 
       {!loading && !notReady && (
         <>
-          <div style={S.statsRow}>
+          <div
+            style={{
+              ...S.statsRow,
+              gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+            }}
+          >
             {[
               {
                 label: "Total Contacts",
@@ -145,17 +153,28 @@ export function LifecyclePage({ enrichedData, onLifecycleComplete }) {
               { label: "With Lifecycle", value: withLC, color: theme.success },
               { label: "Customers", value: customers, color: theme.accent },
               { label: "Leads", value: leads, color: theme.warning },
-            ].map((s) => (
-              <div key={s.label} style={S.statCard}>
-                <div style={{ ...S.statValue, color: s.color }}>{s.value}</div>
-                <div style={S.statLabel}>{s.label}</div>
-              </div>
+              { label: "Revival", value: revival, color: "#8b5cf6" },
+            ].map((s, i) => (
+              <StatCard
+                key={s.label}
+                label={s.label}
+                value={s.value}
+                color={s.color}
+                i={i}
+              />
             ))}
           </div>
+          {onAdvance && withLC > 0 && (
+            <ContinueButton
+              label="Continue to Verification"
+              onClick={onAdvance}
+            />
+          )}
           <DataTable
             columns={LIFECYCLE_COLS}
             data={withDomains}
             emptyMsg="No contacts with domains found"
+            glowOnChange
           />
         </>
       )}

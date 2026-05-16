@@ -1,19 +1,29 @@
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { useAuth } from "../context/AuthContext";
+import { motion, useInView } from "framer-motion";
 import { theme, GLOBAL_CSS } from "../theme";
 import { NeonButton } from "../components/ui/NeonButton";
-import { AuroraHero } from "../components/ui/AuroraHero";
+import { LandingNav } from "../components/ui/LandingNav";
+import { HeroMeshBackground } from "../components/ui/HeroMeshBackground";
+import { NeuralVortexBackground } from "../components/ui/NeuralVortexBackground";
+import { GradientCard } from "../components/ui/GradientCard";
+import { ContainerScroll } from "../components/ui/ContainerScroll";
+import { PipelineIcon } from "../components/ui/PipelineIcons";
 import { useTiltEffect } from "../hooks/useTiltEffect";
+import { SpiralTransition } from "../components/transitions/SpiralTransition";
 import { ScanLine, Search, Layers, MailCheck } from "lucide-react";
 
-const heroContainer = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
-};
-const heroItem = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 1,
+      delay: 0.5 + i * 0.2,
+      ease: [0.25, 0.4, 0.25, 1],
+    },
+  }),
 };
 const cardContainer = {
   hidden: {},
@@ -22,6 +32,19 @@ const cardContainer = {
 const cardItem = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+};
+const pipelineContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.15 } },
+};
+const pipelineStep = {
+  hidden: { opacity: 0, y: 40, scale: 0.9 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: "spring", stiffness: 120, damping: 14 },
+  },
 };
 
 const FEATURES = [
@@ -51,7 +74,14 @@ const FEATURES = [
   },
 ];
 
-const PIPELINE_STEPS = ["Upload", "Extract", "Enrich", "Verify", "Export"];
+const PIPELINE_STEPS = [
+  { label: "Upload", anim: "upload" },
+  { label: "Extract", anim: "extract" },
+  { label: "Enrich", anim: "enrich" },
+  { label: "Lifecycle", anim: "lifecycle" },
+  { label: "Verify", anim: "verify" },
+  { label: "Export", anim: "export" },
+];
 
 function FeatureCard({ feature }) {
   const tilt = useTiltEffect(6);
@@ -59,23 +89,22 @@ function FeatureCard({ feature }) {
     <motion.div
       variants={cardItem}
       style={{
-        background: "rgba(18, 18, 26, 0.6)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        border: `1px solid ${theme.border}`,
+        background: "rgba(10, 10, 20, 0.5)",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
+        border: "1px solid rgba(255, 255, 255, 0.08)",
         borderRadius: 14,
         padding: 28,
-        cursor: "pointer",
-        transition: "border-color 0.25s ease",
+        transition: "border-color 0.25s ease, background 0.25s ease",
         transform: tilt.transform,
       }}
       onMouseMove={tilt.handleMouseMove}
       onMouseLeave={(e) => {
         tilt.handleMouseLeave();
-        e.currentTarget.style.borderColor = theme.border;
+        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "rgba(59,130,246,0.3)";
+        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.25)";
       }}
     >
       <div
@@ -83,12 +112,12 @@ function FeatureCard({ feature }) {
           width: 44,
           height: 44,
           borderRadius: 10,
-          background: theme.accentGlow,
+          background: "rgba(139, 92, 246, 0.18)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 16,
-          color: theme.accent,
+          color: "#c4b5fd",
         }}
       >
         <feature.Icon size={22} />
@@ -96,7 +125,13 @@ function FeatureCard({ feature }) {
       <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>
         {feature.title}
       </h3>
-      <p style={{ fontSize: 14, color: theme.textMuted, lineHeight: 1.6 }}>
+      <p
+        style={{
+          fontSize: 14,
+          color: "rgba(228, 228, 231, 0.72)",
+          lineHeight: 1.6,
+        }}
+      >
         {feature.description}
       </p>
     </motion.div>
@@ -105,11 +140,14 @@ function FeatureCard({ feature }) {
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const [transitioning, setTransitioning] = useState(false);
+  const vizRef = useRef(null);
+  const pipelineInView = useInView(vizRef, { margin: "-80px" });
 
   return (
     <div
       style={{
+        position: "relative",
         minHeight: "100vh",
         background: theme.bg,
         color: theme.text,
@@ -118,12 +156,14 @@ export function LandingPage() {
     >
       <style>{GLOBAL_CSS}</style>
 
+      <NeuralVortexBackground />
+
+      <div style={{ position: "relative", zIndex: 2 }}>
+      <LandingNav onLaunch={() => setTransitioning(true)} />
       {/* Hero Section */}
-      <AuroraHero>
-        <motion.div
-          variants={heroContainer}
-          initial="hidden"
-          animate="visible"
+      <HeroMeshBackground>
+        <ContainerScroll dramatic fromTop>
+        <div
           style={{
             display: "flex",
             flexDirection: "column",
@@ -131,7 +171,10 @@ export function LandingPage() {
           }}
         >
           <motion.div
-            variants={heroItem}
+            custom={0}
+            variants={fadeUpVariants}
+            initial="hidden"
+            animate="visible"
             style={{
               display: "inline-block",
               padding: "6px 16px",
@@ -150,7 +193,10 @@ export function LandingPage() {
           </motion.div>
 
           <motion.h1
-            variants={heroItem}
+            custom={1}
+            variants={fadeUpVariants}
+            initial="hidden"
+            animate="visible"
             style={{
               fontSize: "clamp(36px, 5vw, 64px)",
               fontWeight: 800,
@@ -167,10 +213,13 @@ export function LandingPage() {
             Turn Conference Badges Into Qualified Leads
           </motion.h1>
           <motion.p
-            variants={heroItem}
+            custom={2}
+            variants={fadeUpVariants}
+            initial="hidden"
+            animate="visible"
             style={{
               fontSize: "clamp(16px, 2vw, 20px)",
-              color: theme.textMuted,
+              color: "rgba(255, 255, 255, 0.85)",
               maxWidth: 600,
               lineHeight: 1.6,
               marginBottom: 40,
@@ -180,167 +229,208 @@ export function LandingPage() {
             Upload attendee lists, and let AI extract, enrich, verify, and score
             every contact — in minutes, not days.
           </motion.p>
-          <motion.div variants={heroItem}>
+          <motion.div
+            custom={3}
+            variants={fadeUpVariants}
+            initial="hidden"
+            animate="visible"
+          >
             <NeonButton
-              onClick={() => navigate("/dashboard")}
+              onClick={() => setTransitioning(true)}
               style={{ padding: "14px 32px", fontSize: 16 }}
             >
               Launch Pipeline →
             </NeonButton>
           </motion.div>
-        </motion.div>
-      </AuroraHero>
+        </div>
+        </ContainerScroll>
+      </HeroMeshBackground>
 
       {/* Feature Cards */}
       <section
+        id="features"
         style={{
           maxWidth: 1100,
           margin: "0 auto",
           padding: "80px 24px",
+          scrollMarginTop: 80,
+          minHeight: "calc(100vh - 64px)",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
         }}
       >
-        <div
-          style={{
-            textAlign: "center",
-            marginBottom: 48,
-          }}
+        <ContainerScroll
+          titleComponent={
+            <div
+              style={{
+                textAlign: "center",
+                marginBottom: 72,
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: 44,
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  marginBottom: 20,
+                }}
+              >
+                Everything You Need, Automated
+              </h2>
+              <p
+                style={{
+                  fontSize: 18,
+                  color: "rgba(255,255,255,0.7)",
+                  maxWidth: 620,
+                  margin: "0 auto",
+                  lineHeight: 1.6,
+                }}
+              >
+                Four powerful steps that turn raw conference data into a
+                verified, enriched contact database.
+              </p>
+            </div>
+          }
         >
-          <h2
+          <div
             style={{
-              fontSize: 28,
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              marginBottom: 12,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+              gap: 20,
             }}
           >
-            Everything You Need, Automated
-          </h2>
-          <p
-            style={{
-              fontSize: 15,
-              color: theme.textMuted,
-              maxWidth: 500,
-              margin: "0 auto",
-              lineHeight: 1.6,
-            }}
-          >
-            Four powerful steps that turn raw conference data into a verified,
-            enriched contact database.
-          </p>
-        </div>
-
-        <motion.div
-          variants={cardContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {FEATURES.map((f) => (
-            <FeatureCard key={f.title} feature={f} />
-          ))}
-        </motion.div>
+            {FEATURES.map((f) => (
+              <GradientCard
+                key={f.title}
+                title={f.title}
+                description={f.description}
+                Icon={f.Icon}
+              />
+            ))}
+          </div>
+        </ContainerScroll>
       </section>
 
       {/* Pipeline Visualization */}
       <motion.section
+        id="pipeline"
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 0.6 }}
         style={{
-          maxWidth: 900,
+          maxWidth: 1200,
           margin: "0 auto",
-          padding: "40px 24px 80px",
+          padding: "80px 24px",
           textAlign: "center",
+          scrollMarginTop: 80,
+          minHeight: "calc(100vh - 64px)",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
         }}
       >
-        <h2
-          style={{
-            fontSize: 24,
-            fontWeight: 700,
-            marginBottom: 12,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          From Raw Lists to Verified Contacts
-        </h2>
-        <p
-          style={{
-            fontSize: 14,
-            color: theme.textMuted,
-            marginBottom: 40,
-            maxWidth: 450,
-            margin: "0 auto 40px",
-            lineHeight: 1.6,
-          }}
-        >
-          A fully automated pipeline that handles the tedious work so you can
-          focus on closing deals.
-        </p>
-        <div
-          className="pipeline-viz"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 0,
-            flexWrap: "wrap",
-          }}
-        >
-          {PIPELINE_STEPS.map((step, i) => (
-            <div
-              key={step}
-              style={{ display: "flex", alignItems: "center" }}
-            >
-              <div
+        <ContainerScroll
+          titleComponent={
+            <>
+              <h2
                 style={{
-                  padding: "12px 24px",
-                  background: theme.accentGlow,
-                  border: "1px solid rgba(59, 130, 246, 0.2)",
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: theme.accent,
-                  whiteSpace: "nowrap",
+                  fontSize: 44,
+                  fontWeight: 700,
+                  marginBottom: 20,
+                  letterSpacing: "-0.02em",
                 }}
               >
-                {step}
-              </div>
-              {i < PIPELINE_STEPS.length - 1 && (
-                <svg
-                  className="pipeline-arrow"
-                  width="32"
-                  height="12"
-                  viewBox="0 0 32 12"
-                  fill="none"
-                  style={{ margin: "0 4px", flexShrink: 0 }}
+                From Raw Lists to Verified Contacts
+              </h2>
+              <p
+                style={{
+                  fontSize: 18,
+                  color: "rgba(255,255,255,0.7)",
+                  maxWidth: 620,
+                  margin: "0 auto 72px",
+                  lineHeight: 1.6,
+                }}
+              >
+                A fully automated pipeline that handles the tedious work so
+                you can focus on closing deals.
+              </p>
+            </>
+          }
+        >
+          <motion.div
+            ref={vizRef}
+            className="pipeline-viz"
+            variants={pipelineContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-80px" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 0,
+              flexWrap: "wrap",
+            }}
+          >
+            {PIPELINE_STEPS.map((step, i) => (
+              <motion.div
+                key={step.label}
+                variants={pipelineStep}
+                style={{ display: "flex", alignItems: "center" }}
+              >
+                <div
+                  style={{
+                    padding: "18px 28px",
+                    background: theme.accentGlow,
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
+                    borderRadius: 12,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: theme.accent,
+                    whiteSpace: "nowrap",
+                    boxShadow: "0 0 24px rgba(59, 130, 246, 0.15)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
                 >
-                  <line
-                    x1="0"
-                    y1="6"
-                    x2="24"
-                    y2="6"
-                    stroke={theme.border}
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M24 2 L30 6 L24 10"
-                    stroke={theme.border}
-                    strokeWidth="2"
+                  <PipelineIcon anim={step.anim} inView={pipelineInView} />
+                  {step.label}
+                </div>
+                {i < PIPELINE_STEPS.length - 1 && (
+                  <svg
+                    className="pipeline-arrow"
+                    width="48"
+                    height="16"
+                    viewBox="0 0 32 12"
                     fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </div>
-          ))}
-        </div>
+                    style={{ margin: "0 8px", flexShrink: 0 }}
+                  >
+                    <line
+                      x1="0"
+                      y1="6"
+                      x2="24"
+                      y2="6"
+                      stroke={theme.border}
+                      strokeWidth="2"
+                    />
+                    <path
+                      d="M24 2 L30 6 L24 10"
+                      stroke={theme.border}
+                      strokeWidth="2"
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </motion.div>
+            ))}
+          </motion.div>
+        </ContainerScroll>
       </motion.section>
 
       {/* Bottom CTA */}
@@ -366,7 +456,7 @@ export function LandingPage() {
         <p
           style={{
             fontSize: 14,
-            color: theme.textMuted,
+            color: "rgba(255,255,255,0.7)",
             marginBottom: 28,
             lineHeight: 1.6,
           }}
@@ -375,32 +465,20 @@ export function LandingPage() {
           the heavy lifting.
         </p>
         <NeonButton
-          onClick={() => navigate("/dashboard")}
+          onClick={() => setTransitioning(true)}
           style={{ padding: "14px 32px", fontSize: 16 }}
         >
           Get Started →
         </NeonButton>
       </section>
 
-      {/* Footer */}
-      <div
-        style={{
-          textAlign: "center",
-          padding: "20px 24px 40px",
-          fontSize: 12,
-          color: theme.textDim,
-        }}
-      >
-        <span
-          style={{ cursor: "pointer", color: theme.accent }}
-          onClick={async () => {
-            await signOut();
-            navigate("/login");
-          }}
-        >
-          Sign out
-        </span>
       </div>
+
+      <SpiralTransition
+        show={transitioning}
+        duration={3.5}
+        onComplete={() => navigate("/dashboard")}
+      />
     </div>
   );
 }

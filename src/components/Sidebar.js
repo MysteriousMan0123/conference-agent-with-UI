@@ -45,12 +45,14 @@ export function Sidebar({
     fontWeight: active ? 600 : 400,
     color: active ? "#fff" : theme.textMuted,
     background: active
-      ? "linear-gradient(135deg, rgba(59,130,246,0.25) 0%, rgba(124,58,237,0.18) 100%)"
+      ? "linear-gradient(135deg, rgba(59,130,246,0.28) 0%, rgba(124,58,237,0.2) 100%)"
       : "transparent",
     borderLeft: active
       ? "2px solid #3b82f6"
       : "2px solid transparent",
-    transition: "all 0.2s ease",
+    boxShadow: active
+      ? "inset 2px 0 14px rgba(59,130,246,0.22), 0 0 18px rgba(59,130,246,0.08)"
+      : "none",
   });
 
   return (
@@ -93,17 +95,20 @@ export function Sidebar({
           return (
             <div
               key={item.id}
+              className={active ? "nav-item active" : "nav-item"}
               style={navItemStyle(active)}
               onClick={() => onNavClick(item.id)}
             >
               <item.Icon
                 size={18}
+                className="nav-icon"
                 style={{
                   color: active ? theme.accent : theme.textDim,
                   flexShrink: 0,
+                  transition: "color 0.2s ease",
                 }}
               />
-              <span>{item.label}</span>
+              <span className="nav-label">{item.label}</span>
               <div style={progressDot(hasData, active)} />
             </div>
           );

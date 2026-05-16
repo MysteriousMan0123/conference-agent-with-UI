@@ -5,6 +5,8 @@ import { FadeIn } from "../components/ui/FadeIn";
 import { NeonButton } from "../components/ui/NeonButton";
 import { GlassButton } from "../components/ui/GlassButton";
 import { DataTable } from "../components/DataTable";
+import { StatCard } from "../components/ui/StatCard";
+import { SuccessDonut } from "../components/ui/SuccessDonut";
 import { zbColor, matchColor, lifecycleColor } from "../utils/badges";
 import { downloadCSV } from "../utils/csv";
 
@@ -147,6 +149,22 @@ export function ResultsPage({ enrichedData }) {
         </div>
       )}
 
+      {!notReady && (
+        <SuccessDonut
+          extraction={enrichedData.length > 0 ? 100 : 0}
+          enrichment={
+            enrichedData.length > 0
+              ? (emailCount / enrichedData.length) * 100
+              : 0
+          }
+          verification={
+            enrichedData.length > 0
+              ? (validCount / enrichedData.length) * 100
+              : 0
+          }
+        />
+      )}
+
       <div style={S.statsRow}>
         {[
           {
@@ -157,11 +175,14 @@ export function ResultsPage({ enrichedData }) {
           { label: "With Email", value: emailCount, color: theme.success },
           { label: "Verified Valid", value: validCount, color: theme.accent },
           { label: "Schools", value: schoolCount, color: theme.warning },
-        ].map((s) => (
-          <div key={s.label} style={S.statCard}>
-            <div style={{ ...S.statValue, color: s.color }}>{s.value}</div>
-            <div style={S.statLabel}>{s.label}</div>
-          </div>
+        ].map((s, i) => (
+          <StatCard
+            key={s.label}
+            label={s.label}
+            value={s.value}
+            color={s.color}
+            i={i}
+          />
         ))}
       </div>
 
@@ -191,6 +212,7 @@ export function ResultsPage({ enrichedData }) {
         columns={RESULTS_COLS}
         data={filtered}
         emptyMsg="No contacts match this filter"
+        resetKey={filter}
       />
     </div>
   );

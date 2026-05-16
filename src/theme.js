@@ -37,6 +37,25 @@ export const GLOBAL_CSS = `
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
   }
+  @keyframes ripple {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(0.92); }
+  }
+  @keyframes dropPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.12), inset 0 0 0 0 rgba(59,130,246,0.05); }
+    50% { box-shadow: 0 0 28px 4px rgba(59,130,246,0.10), inset 0 0 20px rgba(59,130,246,0.05); }
+  }
+  .data-row { transition: background 0.15s ease; }
+  .data-row:hover { background: rgba(255,255,255,0.045) !important; }
+  .nav-item { transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,0.04); border-left-color: rgba(59,130,246,0.45) !important; }
+  .nav-item:hover .nav-icon { color: #a1a1aa !important; }
+  .nav-item:hover .nav-label { color: #e4e4e7 !important; }
+  .auth-split-right { display: block; }
+  @media (max-width: 900px) {
+    .auth-split { flex-direction: column !important; }
+    .auth-split-right { display: none !important; }
+  }
   :focus-visible {
     outline: 2px solid #3b82f6;
     outline-offset: 2px;

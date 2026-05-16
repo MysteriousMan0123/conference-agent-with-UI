@@ -3,8 +3,10 @@ import { theme } from "../theme";
 import { S } from "../styles";
 import { FadeIn } from "../components/ui/FadeIn";
 import { NeonButton } from "../components/ui/NeonButton";
+import { ContinueButton } from "../components/ui/ContinueButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
+import { StatCard } from "../components/ui/StatCard";
 import { useStepProgress } from "../hooks/useStepProgress";
 import { zbColor, matchColor } from "../utils/badges";
 import CONFIG from "../config";
@@ -16,7 +18,11 @@ const ZB_STEPS = [
   "Almost done...",
 ];
 
-export function VerificationPage({ enrichedData, onVerificationComplete }) {
+export function VerificationPage({
+  enrichedData,
+  onVerificationComplete,
+  onAdvance,
+}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { currentStep, start, finish, reset } = useStepProgress(
@@ -88,12 +94,14 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
   ];
 
   const withEmail = enrichedData.filter((d) => d.email);
+  const zbStatus = (d) => (d.zb_status || "").trim().toLowerCase();
   const verifiedCount = enrichedData.filter((d) => d.zb_status).length;
-  const validCount = enrichedData.filter(
-    (d) => d.zb_status === "valid",
-  ).length;
+  const validCount = enrichedData.filter((d) => zbStatus(d) === "valid").length;
   const invalidCount = enrichedData.filter(
-    (d) => d.zb_status === "invalid",
+    (d) => zbStatus(d) === "invalid",
+  ).length;
+  const catchAllCount = enrichedData.filter(
+    (d) => zbStatus(d) === "catch-all",
   ).length;
 
   const notReady = enrichedData.length === 0;
@@ -166,7 +174,12 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
 
       {!loading && !notReady && (
         <>
-          <div style={S.statsRow}>
+          <div
+            style={{
+              ...S.statsRow,
+              gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+            }}
+          >
             {[
               {
                 label: "Contacts with Email",
@@ -176,13 +189,23 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
               { label: "Verified", value: verifiedCount, color: theme.accent },
               { label: "Valid", value: validCount, color: theme.success },
               { label: "Invalid", value: invalidCount, color: theme.error },
-            ].map((s) => (
-              <div key={s.label} style={S.statCard}>
-                <div style={{ ...S.statValue, color: s.color }}>{s.value}</div>
-                <div style={S.statLabel}>{s.label}</div>
-              </div>
+              { label: "Catch-All", value: catchAllCount, color: theme.warning },
+            ].map((s, i) => (
+              <StatCard
+                key={s.label}
+                label={s.label}
+                value={s.value}
+                color={s.color}
+                i={i}
+              />
             ))}
           </div>
+          {onAdvance && verifiedCount > 0 && (
+            <ContinueButton
+              label="Continue to Results"
+              onClick={onAdvance}
+            />
+          )}
           {withEmail.length === 0 ? (
             <div
               style={{
@@ -200,6 +223,7 @@ export function VerificationPage({ enrichedData, onVerificationComplete }) {
               columns={ZB_COLS}
               data={withEmail}
               emptyMsg="No contacts with emails"
+              glowOnChange
             />
           )}
         </>

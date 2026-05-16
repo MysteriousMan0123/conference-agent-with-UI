@@ -4,8 +4,10 @@ import { S } from "../styles";
 import { FadeIn } from "../components/ui/FadeIn";
 import { NeonButton } from "../components/ui/NeonButton";
 import { GlassButton } from "../components/ui/GlassButton";
+import { ContinueButton } from "../components/ui/ContinueButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
+import { StatCard } from "../components/ui/StatCard";
 import { useStepProgress } from "../hooks/useStepProgress";
 import { matchColor } from "../utils/badges";
 import CONFIG from "../config";
@@ -22,7 +24,47 @@ const WATERFALL_STEPS = [
   "Merging email and phone data...",
 ];
 
-export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) {
+function DataBadge({ color, value, href, maxWidth = 180 }) {
+  const s = String(value ?? "").trim();
+  if (!s || s === "—") {
+    return <span style={{ color: theme.textDim }}>—</span>;
+  }
+  const badge = (
+    <span
+      title={s}
+      style={{
+        ...S.badge(color),
+        boxSizing: "border-box",
+        maxWidth,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        verticalAlign: "middle",
+      }}
+    >
+      {s}
+    </span>
+  );
+  return href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      style={{ textDecoration: "none" }}
+    >
+      {badge}
+    </a>
+  ) : (
+    badge
+  );
+}
+
+export function EnrichmentPage({
+  extractedContacts,
+  enrichedData,
+  onEnriched,
+  onAdvance,
+}) {
   const [loading, setLoading] = useState(false);
   const [waterfallLoading, setWaterfallLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -150,34 +192,30 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
     {
       key: "email",
       label: "Email",
-      render: (v) =>
-        v ? (
-          <span style={{ color: theme.success }}>{v}</span>
-        ) : (
-          <span style={{ color: theme.textDim }}>—</span>
-        ),
+      cellStyle: { maxWidth: "none", overflow: "visible", textOverflow: "clip" },
+      render: (v) => <DataBadge color="green" value={v} maxWidth={200} />,
     },
-    { key: "phone", label: "Phone" },
+    {
+      key: "phone",
+      label: "Phone",
+      cellStyle: { maxWidth: "none", overflow: "visible", textOverflow: "clip" },
+      render: (v) => <DataBadge color="teal" value={v} maxWidth={170} />,
+    },
     {
       key: "linkedin",
       label: "LinkedIn",
-      render: (v) =>
-        v ? (
-          <a
-            href={v}
-            target="_blank"
-            rel="noreferrer"
-            style={{ color: theme.accent, textDecoration: "none" }}
-            title={v}
-          >
-            {v.length > 30 ? v.slice(0, 30) + "…" : v}
-          </a>
-        ) : (
-          "—"
-        ),
+      cellStyle: { maxWidth: "none", overflow: "visible", textOverflow: "clip" },
+      render: (v) => (
+        <DataBadge color="blue" value={v} href={v} maxWidth={200} />
+      ),
     },
     { key: "country", label: "Country" },
-    { key: "domain", label: "Domain" },
+    {
+      key: "domain",
+      label: "Domain",
+      cellStyle: { maxWidth: "none", overflow: "visible", textOverflow: "clip" },
+      render: (v) => <DataBadge color="yellow" value={v} maxWidth={200} />,
+    },
     {
       key: "match_status",
       label: "Match Status",
@@ -190,6 +228,10 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
   const domainCount = new Set(
     enrichedData.map((d) => d.domain).filter(Boolean),
   ).size;
+  const phoneCount = enrichedData.filter((d) => {
+    const v = String(d.phone ?? "").trim();
+    return v !== "" && v !== "—";
+  }).length;
   const notReady = extractedContacts.length === 0;
   const anyLoading = loading || waterfallLoading;
 
@@ -293,7 +335,12 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
 
       {enrichedData.length > 0 && !anyLoading && (
         <>
-          <div style={S.statsRow}>
+          <div
+            style={{
+              ...S.statsRow,
+              gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+            }}
+          >
             {[
               {
                 label: "Total Contacts",
@@ -315,17 +362,32 @@ export function EnrichmentPage({ extractedContacts, enrichedData, onEnriched }) 
                 value: domainCount,
                 color: theme.warning,
               },
-            ].map((s) => (
-              <div key={s.label} style={S.statCard}>
-                <div style={{ ...S.statValue, color: s.color }}>{s.value}</div>
-                <div style={S.statLabel}>{s.label}</div>
-              </div>
+              {
+                label: "Phone Numbers Found",
+                value: phoneCount,
+                color: "#14b8a6",
+              },
+            ].map((s, i) => (
+              <StatCard
+                key={s.label}
+                label={s.label}
+                value={s.value}
+                color={s.color}
+                i={i}
+              />
             ))}
           </div>
+          {onAdvance && (
+            <ContinueButton
+              label="Continue to HubSpot Lifecycle"
+              onClick={onAdvance}
+            />
+          )}
           <DataTable
             columns={ENRICH_COLS}
             data={enrichedData}
             emptyMsg="No enriched data yet"
+            glowOnChange
           />
         </>
       )}

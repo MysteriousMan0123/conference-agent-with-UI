@@ -15,9 +15,11 @@ export function matchColor(v) {
 }
 
 export function lifecycleColor(v) {
-  if (!v) return "gray";
-  if (v === "customer") return "green";
-  if (v === "lead") return "blue";
-  if (v === "subscriber") return "yellow";
+  const s = (v || "").trim().toLowerCase();
+  if (!s) return "gray";
+  if (s === "customer") return "blue";
+  if (s === "lead" || s === "prospect") return "yellow";
+  if (s === "revival") return "violet";
+  if (s === "subscriber") return "yellow";
   return "gray";
 }

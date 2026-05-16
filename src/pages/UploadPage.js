@@ -4,6 +4,7 @@ import { S } from "../styles";
 import { motion, AnimatePresence } from "framer-motion";
 import { FadeIn } from "../components/ui/FadeIn";
 import { NeonButton } from "../components/ui/NeonButton";
+import { ContinueButton } from "../components/ui/ContinueButton";
 import { StepLoader } from "../components/StepLoader";
 import { DataTable } from "../components/DataTable";
 import { useStepProgress } from "../hooks/useStepProgress";
@@ -16,7 +17,7 @@ const EXTRACT_STEPS = [
   "Deduplicating results...",
 ];
 
-export function UploadPage({ extractedContacts, onExtracted }) {
+export function UploadPage({ extractedContacts, onExtracted, onAdvance }) {
   const [files, setFiles] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -112,7 +113,19 @@ export function UploadPage({ extractedContacts, onExtracted }) {
       {!loading && (
         <div style={S.card}>
           <div
-            style={S.dropzone(isDragging)}
+            style={{
+              border: `2px dashed ${isDragging ? theme.accent : "rgba(59,130,246,0.35)"}`,
+              borderRadius: 12,
+              padding: "52px 24px",
+              textAlign: "center",
+              cursor: "pointer",
+              transition: "border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease",
+              background: isDragging ? theme.accentGlow : "rgba(10,10,20,0.35)",
+              boxShadow: isDragging
+                ? "0 0 0 4px rgba(59,130,246,0.18), 0 0 40px rgba(59,130,246,0.35)"
+                : undefined,
+              animation: isDragging ? "none" : "dropPulse 3s ease-in-out infinite",
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -196,6 +209,12 @@ export function UploadPage({ extractedContacts, onExtracted }) {
             {successMsg ||
               `${extractedContacts.length} contact${extractedContacts.length !== 1 ? "s" : ""} extracted — proceed to Apollo Enrichment`}
           </div>
+          {onAdvance && (
+            <ContinueButton
+              label="Continue to Apollo Enrichment"
+              onClick={onAdvance}
+            />
+          )}
           <DataTable
             columns={EXTRACT_COLS}
             data={extractedContacts}

@@ -84,7 +84,7 @@ export function LandingNav({ onLaunch }) {
         <button
           onClick={() => scrollToId("features")}
           style={linkStyle}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+          onMouseEnter={(e) => (e.currentTarget.style.color = theme.accent)}
           onMouseLeave={(e) =>
             (e.currentTarget.style.color = "rgba(255,255,255,0.75)")
           }
@@ -94,7 +94,7 @@ export function LandingNav({ onLaunch }) {
         <button
           onClick={() => scrollToId("pipeline")}
           style={linkStyle}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+          onMouseEnter={(e) => (e.currentTarget.style.color = theme.accent)}
           onMouseLeave={(e) =>
             (e.currentTarget.style.color = "rgba(255,255,255,0.75)")
           }

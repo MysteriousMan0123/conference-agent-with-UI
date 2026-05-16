@@ -11,6 +11,8 @@ import { LifecyclePage } from "../pages/LifecyclePage";
 import { VerificationPage } from "../pages/VerificationPage";
 import { ResultsPage } from "../pages/ResultsPage";
 import { Menu } from "lucide-react";
+import { NeuralVortexBackground } from "../components/ui/NeuralVortexBackground";
+import { PipelineProgress } from "../components/ui/PipelineProgress";
 
 export function DashboardLayout() {
   const { user, signOut } = useAuth();
@@ -30,6 +32,12 @@ export function DashboardLayout() {
     setSidebarOpen(false);
   };
 
+  const goTo = (page) => () => {
+    setActivePage(page);
+    setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const renderPage = () => {
     switch (activePage) {
       case "upload":
@@ -37,6 +45,7 @@ export function DashboardLayout() {
           <UploadPage
             extractedContacts={extractedContacts}
             onExtracted={setExtractedContacts}
+            onAdvance={goTo("enrichment")}
           />
         );
       case "enrichment":
@@ -45,6 +54,7 @@ export function DashboardLayout() {
             extractedContacts={extractedContacts}
             enrichedData={enrichedData}
             onEnriched={setEnrichedData}
+            onAdvance={goTo("lifecycle")}
           />
         );
       case "lifecycle":
@@ -52,6 +62,7 @@ export function DashboardLayout() {
           <LifecyclePage
             enrichedData={enrichedData}
             onLifecycleComplete={setEnrichedData}
+            onAdvance={goTo("verification")}
           />
         );
       case "verification":
@@ -59,6 +70,7 @@ export function DashboardLayout() {
           <VerificationPage
             enrichedData={enrichedData}
             onVerificationComplete={setEnrichedData}
+            onAdvance={goTo("results")}
           />
         );
       case "results":
@@ -68,13 +80,15 @@ export function DashboardLayout() {
           <UploadPage
             extractedContacts={extractedContacts}
             onExtracted={setExtractedContacts}
+            onAdvance={goTo("enrichment")}
           />
         );
     }
   };
 
   return (
-    <div style={S.app}>
+    <div style={{ ...S.app, position: "relative" }}>
+      <NeuralVortexBackground opacity={0.18} />
       {/* Mobile hamburger */}
       <button
         onClick={() => setSidebarOpen(true)}
@@ -125,14 +139,22 @@ export function DashboardLayout() {
         onSignOut={handleSignOut}
         mobileOpen={sidebarOpen}
       />
-      <div style={S.main} className="dashboard-main">
+      <div
+        style={{ ...S.main, position: "relative", zIndex: 2 }}
+        className="dashboard-main"
+      >
+        <PipelineProgress
+          activePage={activePage}
+          extractedContacts={extractedContacts}
+          enrichedData={enrichedData}
+        />
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.35, ease: [0.25, 0.4, 0.25, 1] }}
           >
             {renderPage()}
           </motion.div>
